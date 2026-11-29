@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from .constants import SIGNS
 from .interpret import PLANET, HOUSE, SIGN_STYLE, ASPECT_TONE
+from .aspect_texts import aspect_reading
 
 DISCLAIMER = ("Interpretazioni basate su regole tradizionali: descrivono tendenze e temi, non giudizi assoluti "
               "sulla relazione né previsioni. I numeri (posizioni, orbi, case) sono calcolati separatamente "
@@ -122,6 +123,9 @@ def interpret_aspect(a: dict, cfgs: dict[str, dict], mode: str) -> dict:
         hs.append(f"{a['b_name']} di {lb} cade nella casa {a['b_house_in_other']} di {la}: "
                   f"{HOUSE[a['b_house_in_other'] - 1]}.")
     out["houses"] = " ".join(hs) or None
+    out.update(aspect_reading(a["a"], a["b"], a["aspect"], a["orb"], a["orb_allowed"], a.get("applying"),
+                              bool(a.get("a_retro")), bool(a.get("b_retro")),
+                              {a["a"]: a["a_name"], a["b"]: a["b_name"]}, "natal" if mode == "multi" and False else mode))
     return out
 
 
@@ -182,5 +186,8 @@ def natal_details(chart: dict) -> dict:
             "houses": " ".join(f"{p['name']} cade nella casa {p['house']}: {HOUSE[p['house'] - 1]}."
                                for p in (pa, pb) if p.get("house") and p["key"] not in ("asc", "mc", "dc", "ic")) or None,
         }
+        d.update(aspect_reading(a["a"], a["b"], a["aspect"], a["orb"], a["orb_allowed"], a.get("applying"),
+                                bool(pa.get("retrograde")), bool(pb.get("retrograde")),
+                                {a["a"]: pa["name"], a["b"]: pb["name"]}, "natal"))
         out[f"{a['a']}|{a['b']}|{a['aspect']}"] = d
     return out

@@ -143,6 +143,7 @@ function renderNatal({ chart: c, interpretation: it }) {
 
 /* ---------------- spiegazione di un aspetto (finestra al clic) ---------------- */
 const aid = a => `${a.a}|${a.b}|${a.aspect}`;
+const readingHtml = D => D && D.reading && D.reading.length ? `<div class=sub>Interpretazione</div><div class=tx>${D.reading.map(t => `<p>${esc(t)}</p>`).join("")}${D.integration ? `<p class=hint>${esc(D.integration)}</p>` : ""}</div>` : "";
 function aspectDialog(c, it, id) {
   const a = c.aspects.find(x => aid(x) === id); if (!a) return;
   const all = c.points.concat(c.angles), A = all.find(p => p.key === a.a), B = all.find(p => p.key === a.b), D = it && it.aspect_details && it.aspect_details[id];
@@ -153,7 +154,7 @@ function aspectDialog(c, it, id) {
     <dt>Orbo</dt><dd>${fmtDeg(a.orb)} su ${a.orb_allowed.toFixed(2)}° ammessi</dd><dt>Stato</dt><dd>${st}</dd>
     <dt>Natura</dt><dd class="${esc(a.nature)}">${esc(a.nature)} · ${a.major ? "aspetto maggiore" : "aspetto minore"}</dd>
     <dt>${esc(A.name)}</dt>${pd(A)}<dt>${esc(B.name)}</dt>${pd(B)}</dl>
-    ${D ? `<div class=sub>Spiegazione</div><div class=tx><p><b>${esc(D.lead)}</b></p><p>${esc(D.general)}</p><p>${esc(D.planets)}</p><p>${esc(D.signs)}</p>${D.houses ? `<p>${esc(D.houses)}</p>` : ""}${D.pair_note ? `<p>${esc(D.pair_note)}</p>` : ""}<p>${esc(D.dynamics)}</p><p class=hint>Precisione: ${esc(D.precision)}. ${esc((it && it.disclaimer) || "")}</p></div>` : "<p class=hint>Spiegazione non disponibile.</p>"}</div>`;
+    ${D ? `${readingHtml(D)}<div class=sub>Spiegazione</div><div class=tx><p><b>${esc(D.lead)}</b></p><p>${esc(D.general)}</p><p>${esc(D.planets)}</p><p>${esc(D.signs)}</p>${D.houses ? `<p>${esc(D.houses)}</p>` : ""}${D.pair_note ? `<p>${esc(D.pair_note)}</p>` : ""}<p>${esc(D.dynamics)}</p><p class=hint>Precisione: ${esc(D.precision)}. ${esc((it && it.disclaimer) || "")}</p></div>` : "<p class=hint>Spiegazione non disponibile.</p>"}</div>`;
   const dlg = $("#dlg"); if (!dlg.open) dlg.showModal();
 }
 function bindAspects(sel, get) {
@@ -343,7 +344,7 @@ $("#ayaDefault").onchange = e => { $("#ayaSel").value = e.target.value; };
 srToggle();
 /* API interna per i moduli aggiuntivi (compare.js): stesse funzioni, nessuna duplicazione */
 window.AstroUI = { $, $$, esc, api, run, toast, fmtDeg, fmtIso, fmtLocal, dur, bodyName, bodyGlyph, SIGNG, ELCOL, setTz,
-  chartInput, tzNow, localNow, zodiacOf, timelineSvg, calendarView, trTableHtml, drawWheel, aspectDialog,
+  readingHtml, chartInput, tzNow, localNow, zodiacOf, timelineSvg, calendarView, trTableHtml, drawWheel, aspectDialog,
   get META() { return META; }, get SAVED() { return SAVED; }, get ORBS() { return ORBS; }, get TZLIST() { return TZLIST; },
   ready: (window.AstroAuth ? AstroAuth.ready : Promise.resolve()).then(init).catch(e => toast("Impossibile avviare: " + e.message)),
   LASTREQ };

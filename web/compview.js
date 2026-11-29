@@ -150,7 +150,7 @@ function aspectDialog(id) {
    <dt>Stato</dt><dd>${stateTxt(a)} <small>${esc(pair.applying_basis)}</small></dd><dt>Natura</dt><dd class="${esc(a.nature)}">${esc(a.nature)} · ${a.major ? "aspetto maggiore" : "aspetto minore"}</dd></dl>
    <div class=sub>Primo corpo</div>${ptDl(pa, A)}${a.a_house_in_other ? `<p class=hint>Cade nella casa ${a.a_house_in_other} del tema ${esc(B.label)} (${esc(B.house_system_name)}).</p>` : ""}
    <div class=sub>Secondo corpo</div>${ptDl(pb, B)}${a.b_house_in_other ? `<p class=hint>Cade nella casa ${a.b_house_in_other} del tema ${esc(A.label)} (${esc(A.house_system_name)}).</p>` : ""}
-   ${I ? `<div class=sub>Interpretazione</div><div class=tx><p><b>${esc(I.lead)}</b></p><p>${esc(I.general)}</p><p>${esc(I.planets)}</p><p>${esc(I.signs)}</p>${I.houses ? `<p>${esc(I.houses)}</p>` : ""}${I.pair_note ? `<p>${esc(I.pair_note)}</p>` : ""}<p>${esc(I.dynamics)}</p><p class=hint>Precisione: ${esc(I.precision)}. ${esc(ST.data.interpretation.disclaimer)}</p></div>` : ""}`);
+   ${I ? `${AstroUI.readingHtml(I)}<div class=sub>Spiegazione</div><div class=tx><p><b>${esc(I.lead)}</b></p><p>${esc(I.general)}</p><p>${esc(I.planets)}</p><p>${esc(I.signs)}</p>${I.houses ? `<p>${esc(I.houses)}</p>` : ""}${I.pair_note ? `<p>${esc(I.pair_note)}</p>` : ""}<p>${esc(I.dynamics)}</p><p class=hint>Precisione: ${esc(I.precision)}. ${esc(ST.data.interpretation.disclaimer)}</p></div>` : ""}`);
 }
 function planetDialog(ref) {
   const p = ptOf(ref), c = cfgOf(ref.split(":")[0]), asp = ST.data.aspects.filter(a => a.a_ref === ref || a.b_ref === ref).sort((x, y) => x.orb - y.orb), inH = [];
@@ -192,7 +192,7 @@ function drawInterp(v) {
   const I = ST.data.interpretation, el = $("#cmpInterp"); if (!I) { el.innerHTML = ""; return; }
   const list = ST.showAll ? v : v.slice(0, 12);
   el.innerHTML = I.summary.map(t => `<p>${esc(t)}</p>`).join("") + `<h4>Aspetti (dal più preciso)</h4>` + (list.map(a => { const t = I.aspects[a.id]; return `<details><summary>${chip(a.a_set)} ${esc(a.a_glyph)} ${esc(a.a_name)} ${esc(a.glyph)} ${chip(a.b_set)} ${esc(a.b_glyph)} ${esc(a.b_name)} <small>— ${esc(a.aspect_name)}, orbo ${a.orb.toFixed(2)}°</small></summary>
-    <p>${esc(t.lead)}</p><p>${esc(t.general)}</p><p>${esc(t.planets)}</p><p>${esc(t.signs)}</p>${t.houses ? `<p>${esc(t.houses)}</p>` : ""}${t.pair_note ? `<p>${esc(t.pair_note)}</p>` : ""}<p>${esc(t.dynamics)}</p></details>`; }).join("") || "<p>Nessun aspetto con i filtri attuali.</p>") +
+    <p>${esc(t.lead)}</p>${(t.reading || []).map(x => `<p><b>${esc(x)}</b></p>`).join("")}<p>${esc(t.general)}</p><p>${esc(t.planets)}</p><p>${esc(t.signs)}</p>${t.houses ? `<p>${esc(t.houses)}</p>` : ""}${t.pair_note ? `<p>${esc(t.pair_note)}</p>` : ""}<p>${esc(t.dynamics)}</p></details>`; }).join("") || "<p>Nessun aspetto con i filtri attuali.</p>") +
     (v.length > 12 ? `<p><button type="button" data-r="more">${ST.showAll ? "Mostra solo i primi 12" : `Mostra tutti (${v.length})`}</button></p>` : "") + `<p class=hint>${esc(I.disclaimer)}</p>`;
   const b = $("#cmpMore"); if (b) b.onclick = () => { ST.showAll = !ST.showAll; drawInterp(view()); };
 }

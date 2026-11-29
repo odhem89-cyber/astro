@@ -4,7 +4,7 @@
 
 Programma di astrologia i cui calcoli sono **verificabili**: posizioni dei corpi celesti da Swiss Ephemeris (precisione sub-arcsecondo, date dal 1200 al 2999), confrontate nei test con un'implementazione indipendente.
 
-**Funzioni:** tema natale (ruota interattiva, aspetti cliccabili con spiegazione), cielo di una data, oroscopi, transiti, ingressi/stazioni/lunazioni, ricerca di eventi, zodiaco tropicale e siderale, orbi configurabili, atlante di circa 200.000 località con fusi orari, **confronto/sinastria** (2–4 temi), **rivoluzioni** solari e planetarie, **progressioni** (secondarie, terziarie, minori, arco solare, Naibod), **tema composito** e Davison.
+**Funzioni:** tema natale (ruota interattiva, aspetti cliccabili con interpretazione e spiegazione), cielo di una data, oroscopi, transiti, ingressi/stazioni/lunazioni, ricerca di eventi, zodiaco tropicale e siderale, orbi configurabili, atlante di circa 200.000 località con fusi orari, **confronto/sinastria** (2–4 temi), **rivoluzioni** solari e planetarie, **progressioni** (secondarie, terziarie, minori, arco solare, Naibod), **tema composito** e Davison.
 
 ## Scaricare e usare (consigliato)
 1. Vai su **[Releases](../../releases/latest)** e scarica l'archivio per il tuo sistema: `Astro-Windows.zip`, `Astro-macOS.zip` o `Astro-Linux.zip`.
