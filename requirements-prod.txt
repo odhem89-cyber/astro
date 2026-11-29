@@ -1,0 +1,8 @@
+# Dipendenze di produzione (senza strumenti di test né di costruzione dell'atlante)
+tzdata
+pyswisseph>=2.10.3
+fastapi>=0.110
+uvicorn>=0.29
+scipy>=1.11
+pyjwt[crypto]>=2.8
+psycopg[binary,pool]>=3.1

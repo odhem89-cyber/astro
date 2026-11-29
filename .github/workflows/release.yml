@@ -1,0 +1,41 @@
+name: Release
+# Costruisce l'applicazione desktop (Windows, macOS, Linux) e la allega alla release.
+# Per pubblicare:  git tag v0.2.0 && git push --tags      (oppure «Run workflow» da GitHub → Actions)
+on:
+  push: { tags: ["v*"] }
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, name: Windows }
+          - { os: macos-latest,   name: macOS }
+          - { os: ubuntu-latest,  name: Linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt -r requirements-desktop.txt
+      - run: python -m pytest -q
+      - run: python tools/build_exe.py
+      - name: Prova dell'eseguibile
+        shell: bash
+        run: |
+          ASTRO_NO_BROWSER=1 ASTRO_PORT=8831 ./dist/Astro/Astro &
+          for i in $(seq 1 40); do curl -fs http://127.0.0.1:8831/api/health && break; sleep 2; done
+          curl -fs http://127.0.0.1:8831/api/health
+          kill %1 || true
+      - name: Crea l'archivio
+        shell: bash
+        run: |
+          cd dist
+          if [ "${{ matrix.name }}" = "Windows" ]; then 7z a ../Astro-${{ matrix.name }}.zip Astro; else zip -qr ../Astro-${{ matrix.name }}.zip Astro; fi
+      - uses: actions/upload-artifact@v4
+        with: { name: "Astro-${{ matrix.name }}", path: "Astro-${{ matrix.name }}.zip" }
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with: { files: "Astro-${{ matrix.name }}.zip" }

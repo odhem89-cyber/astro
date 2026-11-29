@@ -1,0 +1,10 @@
+.git
+.github
+data/astro.sqlite3
+tests
+tools
+__pycache__
+*.pyc
+.env*
+*.zip
+node_modules

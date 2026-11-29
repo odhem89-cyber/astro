@@ -1,0 +1,12 @@
+tzdata   # database fusi orari (necessario su Windows)
+pyswisseph>=2.10.3
+fastapi>=0.110
+uvicorn>=0.29
+scipy>=1.11
+pytest>=8
+httpx>=0.27
+astronomy-engine>=2.1   # solo per i test (implementazione indipendente)
+numpy>=1.26             # solo per i test
+pycountry>=23   # solo per ricostruire l'atlante (tools/build_places.py)
+pyjwt[crypto]>=2.8      # verifica dei token di accesso (Supabase)
+psycopg[binary,pool]>=3.1   # PostgreSQL (produzione)

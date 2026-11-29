@@ -1,0 +1,11 @@
+{
+  "hosting": {
+    "site": "astroapp",
+    "public": "hosting",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+data/astro.sqlite3
+.venv/
+*.zip
+.firebase/
+hosting/
+build/
+dist/
+*.spec

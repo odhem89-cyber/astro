@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<link rel="icon" href="data:,">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Astro · Effemeridi e temi</title>
+<link rel="stylesheet" href="/static/style.css?v=7">
+</head>
+<body>
+<div id="loginGate" class="gate" hidden>
+  <div class="gatebox">
+    <div class="logo">☉</div><h1>Astro</h1>
+    <p>Calcoli astrologici verificabili su Swiss Ephemeris. Accedi per usare l'app e conservare i tuoi temi nel tuo archivio personale.</p>
+    <button id="loginBtn" class="primary gbtn"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.3 5.7c4.3-4 6.9-9.9 7-17.1z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.3-5.7c-2 1.4-4.7 2.3-8.6 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg> Accedi con Google</button>
+    <p id="loginMsg" class="warn" role="alert"></p>
+    <p class="hint">Chiediamo a Google solo nome, e‑mail e foto profilo. Nessun accesso a Gmail, Drive o contatti.</p>
+  </div>
+</div>
+<header class="top">
+  <div class="brand"><span class="logo">☉</span> Astro <small id="libinfo"></small></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="natal" class="on">Tema natale</button>
+    <button data-tab="sky">Cielo di una data</button>
+    <button data-tab="horo">Oroscopi</button>
+    <button data-tab="transits">Transiti</button>
+    <button data-tab="compare">Confronto</button>
+    <button data-tab="returns">Rivoluzioni</button>
+    <button data-tab="prog">Progressioni</button>
+    <button data-tab="composite">Composito</button>
+    <button data-tab="search">Ricerca eventi</button>
+    <button data-tab="settings">Orbi e impostazioni</button>
+  </nav>
+  <label class="tzg" title="Fuso usato per oroscopi, transiti e ricerche">Fuso di visualizzazione
+    <select id="tzGlobal" class="tzSel"></select></label>
+  <div id="userChip" class="userchip" hidden><span id="userName"></span><button id="logoutBtn" class="ghost" type="button">Esci</button></div>
+</header>
+<div id="tzBanner" class="banner" hidden></div>
+
+<main>
+<!-- ============ TEMA NATALE ============ -->
+<section id="tab-natal" class="tab on">
+  <div class="cols">
+    <form id="natalForm" class="panel form">
+      <h2>Dati di nascita</h2>
+      <label>Nome <input name="name" placeholder="Es. Maria Rossi"></label>
+      <div class="row">
+        <label>Data <input type="date" name="date" required value="1985-07-14" min="1200-01-01" max="2999-12-31"></label>
+        <label>Ora locale <input type="time" name="time" step="1" required value="15:30"></label>
+      </div>
+      <label class="city">Luogo
+        <input name="place" autocomplete="off" placeholder="Cerca una città o un paese…  (precisa con la virgola: Rovereto, TN)" value="Milano">
+        <div class="suggest" id="citySuggest"></div>
+      </label>
+      <div class="row">
+        <label>Latitudine <input name="lat" type="number" step="any" value="45.4642" required></label>
+        <label>Longitudine <input name="lon" type="number" step="any" value="9.19" required></label>
+      </div>
+      <div class="row">
+        <label>Fuso orario del luogo <select name="tz" class="tzSel"></select></label>
+        <label>Offset UTC manuale (facoltativo) <input name="offset" type="number" step="0.25" placeholder="vuoto = automatico"></label>
+      </div>
+      <div class="row">
+        <label>Case <select name="house_system" id="houseSel"></select></label>
+        <label>Zodiaco <select name="zodiac"><option value="trop">Tropicale</option><option value="sid">Siderale</option></select></label>
+      </div>
+      <label class="sidonly">Ayanamsa <select name="ayanamsa" id="ayaSel"></select></label>
+      <details><summary>Altri corpi</summary><div id="bodyChecks" class="checks"></div></details>
+      <div class="btns">
+        <button type="submit" class="primary">Calcola tema</button>
+        <button type="button" id="saveChart">Salva</button>
+      </div>
+      <div class="saved"><label>Temi salvati <select id="savedSel"><option value="">—</option></select></label>
+        <button type="button" id="delChart" class="ghost">Elimina</button></div>
+      <p class="warn" id="natalWarn"></p>
+    </form>
+    <div class="panel wheelbox"><svg id="wheel" viewBox="0 0 600 600" role="img" aria-label="Carta del tema natale"></svg>
+      <p class="meta" id="natalMeta"></p>
+      <label class="wm">Orientamento della ruota <select id="wheelMode"><option value="asc">Ascendente a sinistra (tradizionale)</option><option value="fixed">Ariete a sinistra (zodiaco fisso)</option></select></label></div>
+  </div>
+  <div class="grid3">
+    <div class="panel"><h3>Pianeti</h3><table id="planetTable" class="tbl"></table></div>
+    <div class="panel"><h3>Case</h3><table id="houseTable" class="tbl"></table></div>
+    <div class="panel"><h3>Elementi e modalità</h3><div id="balance"></div></div>
+  </div>
+  <div class="cols">
+    <div class="panel"><h3>Aspetti</h3><div class="scroll"><table id="aspectGrid" class="agrid"></table></div>
+      <table id="aspectTable" class="tbl small"></table></div>
+    <div class="panel interp"><h3>Interpretazione <small>(generata da regole, separata dai calcoli)</small></h3><div id="natalInterp"></div></div>
+  </div>
+</section>
+
+<!-- ============ CIELO ============ -->
+<section id="tab-sky" class="tab">
+  <form id="skyForm" class="panel form inline">
+    <label>Data e ora <input type="datetime-local" name="dt" step="1" required></label>
+    <label>Fuso <select name="tz" class="tzSel"></select></label>
+    <label>Zodiaco <select name="zodiac"><option value="trop">Tropicale</option><option value="sid">Siderale (ayanamsa delle impostazioni)</option></select></label>
+    <label class="chk"><input type="checkbox" name="helio"> Eliocentrico</label>
+    <button class="primary">Mostra</button> <button type="button" id="skyNow">Adesso</button>
+  </form>
+  <div class="cols">
+    <div class="panel"><h3>Posizioni <small id="skyUtc"></small></h3><table id="skyTable" class="tbl"></table></div>
+    <div class="panel"><h3>Aspetti attivi tra i pianeti</h3><table id="skyAspects" class="tbl small"></table></div>
+  </div>
+</section>
+
+<!-- ============ OROSCOPI ============ -->
+<section id="tab-horo" class="tab">
+  <form id="horoForm" class="panel form inline">
+    <label>Periodo <select name="period"><option value="daily">Giornaliero</option><option value="weekly">Settimanale</option><option value="monthly">Mensile</option><option value="yearly">Annuale</option></select></label>
+    <label>Dal <input type="date" name="date" required></label>
+    <label>Per <select name="who" id="horoWho"></select></label>
+    <button class="primary">Genera</button>
+  </form>
+  <div class="cols">
+    <div class="panel interp"><h3>Interpretazione</h3><div id="horoText"></div></div>
+    <div class="panel"><h3>Eventi calcolati del periodo</h3><table id="horoEvents" class="tbl small"></table></div>
+  </div>
+</section>
+
+<!-- ============ TRANSITI ============ -->
+<section id="tab-transits" class="tab">
+  <form id="trForm" class="panel form inline">
+    <label>Tema <select name="chart" id="trChart"></select></label>
+    <label>Dal <input type="date" name="start" required></label>
+    <label>Al <input type="date" name="end" required></label>
+    <label>Pianeti in transito <select name="set"><option value="slow">Lenti (Giove–Plutone)</option><option value="all">Tutti tranne la Luna</option><option value="moon">Tutti con la Luna</option></select></label>
+    <button class="primary">Calcola transiti</button>
+  </form>
+  <div class="panel"><div class="viewsw"><button data-v="timeline" class="on">Linea temporale</button><button data-v="calendar">Calendario</button><button data-v="table">Tabella</button></div>
+    <div id="trTimeline" class="view on"></div>
+    <div id="trCalendar" class="view"></div>
+    <div id="trTable" class="view scroll"></div>
+  </div>
+</section>
+
+<!-- ============ CONFRONTO (sinastria e altro) ============ -->
+<section id="tab-compare" class="tab"></section>
+<section id="tab-returns" class="tab"></section>
+<section id="tab-prog" class="tab"></section>
+<section id="tab-composite" class="tab"></section>
+
+<!-- ============ RICERCA ============ -->
+<section id="tab-search" class="tab">
+  <div class="cols">
+    <form id="srForm" class="panel form">
+      <h2>Cerca un evento</h2>
+      <label>Tipo di ricerca <select name="kind" id="srKind">
+        <option value="ingress">Ingresso di un pianeta in un segno</option>
+        <option value="sojourn">Permanenze nei segni</option>
+        <option value="aspect">Aspetto tra due pianeti in transito</option>
+        <option value="natal">Aspetto di un transito a un punto natale</option>
+        <option value="retro">Periodi di retrogradazione</option>
+        <option value="lunation">Lunazioni</option>
+        <option value="active">Aspetti attivi in una data</option>
+      </select></label>
+      <div class="row">
+        <label data-k="ingress sojourn aspect natal retro active">Pianeta <select name="a" class="bodySel"></select></label>
+        <label data-k="ingress">Segno <select name="sign" id="srSign"><option value="">qualsiasi</option></select></label>
+        <label data-k="aspect">Secondo pianeta <select name="b" class="bodySel"></select></label>
+        <label data-k="natal">Punto natale <select name="np" id="srNatalPt"></select></label>
+      </div>
+      <label data-k="natal active">Tema natale <select name="chart" id="srChart"></select></label>
+      <label data-k="aspect natal">Aspetti <select name="aspect" id="srAspect"><option value="">tutti</option></select></label>
+      <div class="row" data-k="ingress sojourn aspect natal retro lunation">
+        <label>Dal <input type="date" name="start" value="2026-01-01"></label>
+        <label>Al <input type="date" name="end" value="2030-12-31"></label>
+      </div>
+      <label data-k="active">Data e ora <input type="datetime-local" name="when"></label>
+      <button class="primary">Cerca</button>
+      <p class="hint">Esempi: Saturno → Ariete; Giove opposizione Marte; Plutone quadratura Venere natale; Mercurio retrogrado.</p>
+    </form>
+    <div class="panel"><h3>Risultati</h3><div id="srOut" class="scroll"></div></div>
+  </div>
+</section>
+
+<!-- ============ IMPOSTAZIONI ============ -->
+<section id="tab-settings" class="tab">
+  <div class="cols">
+    <div class="panel form"><h2>Orbi per aspetto</h2>
+      <table class="tbl" id="orbTable"></table>
+      <h3>Fattori per corpo (moltiplicano l'orbo)</h3>
+      <textarea id="factorsJson" rows="6" spellcheck="false"></textarea>
+      <h3>Orbi per coppia di pianeti</h3>
+      <p class="hint">Formato: {"sun|moon": {"conjunction": 10, "*": 6}} — "*" vale per tutti gli aspetti della coppia.</p>
+      <textarea id="pairsJson" rows="5" spellcheck="false">{}</textarea>
+      <div class="btns"><button id="saveOrbs" class="primary">Applica</button><button id="resetOrbs">Ripristina predefiniti</button></div>
+      <p class="warn" id="orbMsg"></p>
+    </div>
+    <div class="panel form"><h2>Zodiaco siderale</h2>
+      <label>Ayanamsa predefinita <select id="ayaDefault"></select></label>
+      <h2>Motore astronomico</h2><pre id="libJson"></pre>
+    </div>
+    <div class="panel form" id="archivePanel"><h2>Archivio personale</h2>
+      <p class="hint">I tuoi dati sono visibili solo a te. Qui salvi le elaborazioni (parametri di input) e gestisci i dati dell'account.</p>
+      <label>Cosa salvare <select id="arcKind"></select></label>
+      <label>Nome <input id="arcName" maxlength="120" placeholder="es. Sinastria Mario–Anna"></label>
+      <div class="btns"><button id="arcSave" class="primary" type="button">Salva ultima elaborazione</button></div>
+      <p class="hint" id="arcMsg"></p>
+      <div id="arcList" class="scroll"></div>
+      <h3>Privacy</h3>
+      <div class="btns"><button id="arcExport" type="button">Scarica i miei dati (JSON)</button><button id="arcWipe" type="button">Elimina tutti i miei dati</button></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot">Calcoli: Swiss Ephemeris · Località: <a href="https://www.geonames.org">GeoNames</a> (CC BY 4.0) · <span id="legalLinks"></span></footer>
+<dialog id="dlg"><div id="dlgBody"></div><div class="dlgfoot"><button id="dlgClose" class="primary">Chiudi</button></div></dialog>
+<div id="toast" role="status"></div>
+<script src="/static/config.js?v=1"></script>
+<script src="/static/vendor/supabase.js?v=1"></script>
+<script src="/static/auth.js?v=2"></script>
+<script src="/static/app.js?v=8"></script>
+<script src="/static/archive.js?v=1"></script>
+<script src="/static/compview.js?v=7"></script>
+<script src="/static/compare.js?v=7"></script>
+<script src="/static/techniques.js?v=7"></script>
+</body>
+</html>
