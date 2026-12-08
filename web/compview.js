@@ -166,8 +166,8 @@ function drawOverlay() {
     const from = k === "a_in_b" ? pr.a : pr.b, into = k === "a_in_b" ? pr.b : pr.a;
     h += `<div class=sub>${chip(from)} ${esc(cfgOf(from).label)} nelle case di ${chip(into)} ${esc(cfgOf(into).label)}${o ? ` <small>(${esc(o.system_name)})</small>` : ""}</div>`;
     if (!o) { h += `<p class=hint>«${esc(cfgOf(into).label)}» non ha le case (nessun luogo indicato).</p>`; return; }
-    h += `<div class=hgrid>` + Object.entries(o.by_house).map(([n, refs]) => `<div class=hcell><b>Casa ${n}</b>${refs.map(r => { const p = ptOf(r); return `<span>${esc(p.glyph)} ${esc(p.name)}</span>`; }).join("") || "<small>—</small>"}</div>`).join("") + "</div>";
-    h += `<p class=hint>${o.angles.map(x => `${esc(x.name)} → casa ${x.house}`).join(" · ")}</p>`; }));
+    h += `<div class=hgrid>` + Object.entries(o.by_house).map(([n, refs]) => `<div class=hcell title="Casa ${n}"><b>${n}</b>${refs.map(r => { const p = ptOf(r); return `<span title="${esc(p.name)}">${esc(p.glyph)}</span>`; }).join("") || "<small>—</small>"}</div>`).join("") + "</div>";
+    h += `<p class=hint>${o.angles.map(x => `<span title="${esc(x.name)}">${esc(x.glyph || x.key.toUpperCase())}</span> → ${x.house}`).join(" · ")}</p>`; }));
   const ang = D.pairs.filter(p => p.angles);
   if (ang.length) h += `<div class=sub>Sovrapposizione degli angoli</div><table class="tbl small"><tr><th>Coppia</th><th class=n>AC–AC</th><th class=n>MC–MC</th><th>AC nell'altro tema</th><th>MC nell'altro tema</th></tr>` + ang.map(p => `<tr><td>${chip(p.a)} – ${chip(p.b)}</td><td class=n>${fmtDeg(p.angles.asc_asc, false)}</td><td class=n>${fmtDeg(p.angles.mc_mc, false)}</td><td>${p.a} in casa ${p.angles.asc_of_a_in_b} di ${p.b}; ${p.b} in casa ${p.angles.asc_of_b_in_a} di ${p.a}</td><td>${p.a} in casa ${p.angles.mc_of_a_in_b} di ${p.b}; ${p.b} in casa ${p.angles.mc_of_b_in_a} di ${p.a}</td></tr>`).join("") + "</table>";
   $("#cmpOverlay").innerHTML = h || "<p class=hint>Le case sono disponibili solo per configurazioni con un luogo.</p>";
@@ -198,9 +198,16 @@ function drawInterp(v) {
 }
 
 
-function show(data, req) {
+function show(data, req, keep) {            // keep = true: aggiornamento (es. spostamento nel tempo) senza perdere filtri e vista
+  const saved = keep ? { f: ["#cmpBody", "#cmpCfg", "#cmpPair", "#cmpMaxOrb", "#cmpKind", "#cmpOrient"].map(s => [s, $(s).value]), ang: $("#cmpAng").checked, types: new Set(ST.types), houses: ST.housesOf } : null;
   ST.data = data; ST.req = req; ST.types = new Set(U.META.aspects.map(a => a.key)); ST.showAll = false;
-  setupFilters(); render();
+  setupFilters();
+  if (saved) {
+    saved.f.forEach(([s, v]) => { const el = $(s); if ([...el.options || []].some(o => o.value === v) || el.tagName === "INPUT") el.value = v; });
+    $("#cmpAng").checked = saved.ang; ST.types = saved.types; ST.orient = $("#cmpOrient").value;
+    if ([...$("#cmpHouses").options].some(o => o.value === saved.houses)) { ST.housesOf = saved.houses; $("#cmpHouses").value = saved.houses; }
+  }
+  render();
 }
 return { show, ST, view, aspectDialog, planetDialog };
 }

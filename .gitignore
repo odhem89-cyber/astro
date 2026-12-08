@@ -11,3 +11,4 @@ hosting/
 build/
 dist/
 *.spec
+space/

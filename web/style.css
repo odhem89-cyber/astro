@@ -7,13 +7,13 @@
   --fire:#d9502e;--earth:#5f8a3a;--air:#c9a227;--water:#2f74c0}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "AstroSym","Segoe UI",system-ui,-apple-system,sans-serif;overflow-x:clip}
 h2{font:600 20px/1.2 Georgia,"Times New Roman",serif;margin:0 0 12px}
 h3{font:600 15px/1.3 Georgia,serif;margin:0 0 10px}
-h3 small,h2 small{font:400 12px system-ui;color:var(--mute)}
+h3 small,h2 small{font:400 12px "AstroSym",system-ui;color:var(--mute)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:12px max(3vw,14px);background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .brand{font:700 22px Georgia,serif;display:flex;align-items:baseline;gap:8px}
-.brand .logo{color:var(--red)} .brand small{font:400 12px system-ui;color:var(--mute)}
+.brand .logo{color:var(--red)} .brand small{font:400 12px "AstroSym",system-ui;color:var(--mute)}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button,.viewsw button{border:0;background:none;color:var(--ink);padding:9px 12px;border-radius:6px;font:inherit;cursor:pointer;min-height:40px}
 .tabs button.on,.viewsw button.on{background:var(--ink);color:var(--paper)}
@@ -27,7 +27,7 @@ main{padding:16px max(3vw,14px) 48px;max-width:1400px;margin:0 auto}
 .form label{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
 .form.inline{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:16px}
 .form.inline label{margin:0}
-input,select,textarea{display:block;width:100%;margin-top:3px;font:16px system-ui;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px}
+input,select,textarea{display:block;width:100%;margin-top:3px;font:16px "AstroSym",system-ui;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-height:40px}
 textarea{font:13px ui-monospace,Consolas,monospace}
 input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--blue);outline-offset:1px}
 .chk{display:flex!important;align-items:center;gap:6px}.chk input{width:auto;min-height:0}
@@ -66,7 +66,7 @@ button.ghost{border-color:transparent;color:var(--mute)}
 .viewsw{display:flex;gap:4px;margin-bottom:12px}
 .view{display:none}.view.on{display:block}
 .tl{width:100%;display:block}
-.tl text{font:12px system-ui;fill:var(--ink)}.tl .ax{fill:var(--mute)}
+.tl text{font:12px "AstroSym",system-ui;fill:var(--ink)}.tl .ax{fill:var(--mute)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px}
 .cal .hd{font-size:12px;color:var(--mute);text-align:center;padding:4px}
 .cal .d{min-height:86px;background:var(--bg);border-radius:4px;padding:4px;font-size:11px;line-height:1.3}
@@ -98,7 +98,7 @@ pre{font-size:12px;white-space:pre-wrap;background:var(--bg);padding:10px;border
 .slot{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--bg)}
 .slot .slothead{display:flex;gap:8px;align-items:center;margin-bottom:8px}.slot .slothead select{margin:0}
 .slot label{margin-bottom:8px}.slot .hidden{display:none}
-.chip{display:inline-block;min-width:1.5em;text-align:center;border-radius:4px;color:#fff;font:700 11px/1.5 system-ui;padding:0 5px;vertical-align:1px}
+.chip{display:inline-block;min-width:1.5em;text-align:center;border-radius:4px;color:#fff;font:700 11px/1.5 "AstroSym",system-ui;padding:0 5px;vertical-align:1px}
 .c0{background:var(--c0)}.c1{background:var(--c1)}.c2{background:var(--c2)}.c3{background:var(--c3)}
 .cmpgrid{display:grid;grid-template-columns:minmax(0,720px) minmax(0,1fr);gap:16px;margin:16px 0}
 .cmpWheel{width:100%;aspect-ratio:1;display:block}
@@ -148,3 +148,23 @@ body.locked>header,body.locked>main,body.locked>footer{visibility:hidden}
 .userchip span{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .userchip[hidden]{display:none}
 #arcList table{width:100%}#arcList td{padding:4px 6px}
+
+/* avviso server in risveglio */
+#wakeNotice { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 9999;
+  max-width: min(560px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 10px; font-size: 14px; line-height: 1.4;
+  background: #2a2350; color: #f0ecff; border: 1px solid #6c5ce7; box-shadow: 0 6px 24px rgba(0,0,0,.45); }
+#wakeNotice b { display: block; margin-bottom: 2px; }
+
+/* simboli planetari: Noto Sans Symbols (OFL, peso variabile) bloccato sul peso 800 (marcato) ovunque;
+   il Sole (assente in quel font) viene dal «Symbols 2». I caratteri latini restano nel font normale. */
+@font-face{font-family:"AstroSym";src:url(/static/fonts/astrosym-var.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+260A-26FF}
+@font-face{font-family:"AstroSym";src:url(/static/fonts/astrosym-sun.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+2609}
+.g{font-size:19px}
+.hcell span{font-size:20px;margin-right:4px}.hcell b{font:700 11px "AstroSym",system-ui}
+
+/* sposta nel tempo */
+.timebar .tb{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.6fr) minmax(0,.6fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.timebar .tb label{margin:0;font-size:13px;color:var(--mute)}
+.timebar .tbbtn{display:flex;gap:6px}.timebar .tbbtn button{font-size:20px;line-height:1;min-width:48px;min-height:46px;padding:6px 12px}
+@media(max-width:800px){.timebar .tb{grid-template-columns:1fr 1fr}.timebar .tbbtn{grid-column:1/-1}.timebar .tbbtn button{flex:1}}
+.g,.hcell span{-webkit-text-stroke:.6px currentColor}

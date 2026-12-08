@@ -38,6 +38,11 @@ async def _nf(_: Request, exc: Exception):
     return JSONResponse(status_code=404, content={"detail": str(exc)})
 
 
+@app.exception_handler(db.DatabaseUnavailable)
+async def _dbdown(_: Request, exc: Exception):
+    return JSONResponse(status_code=503, content={"detail": str(exc)})
+
+
 @app.exception_handler(eph.EphemerisError)
 @app.exception_handler(TimeError)
 @app.exception_handler(ValueError)

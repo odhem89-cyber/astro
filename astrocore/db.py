@@ -157,14 +157,30 @@ class _Db:
         return [dict(r) for r in cur.fetchall()] if cur.description else []
 
 
+class DatabaseUnavailable(RuntimeError):
+    """Il database non risponde (indirizzo/credenziali errati o servizio spento)."""
+
+
 class _Ctx:
     def __enter__(self):
+        try:
+            return self._enter()
+        except DatabaseUnavailable:
+            raise
+        except Exception as e:
+            if using_postgres() and type(e).__module__.split(".")[0] in ("psycopg", "psycopg_pool"):
+                import logging
+                logging.getLogger("astro.db").error("Database non raggiungibile: %s", e)
+                raise DatabaseUnavailable("Il database non è raggiungibile in questo momento. Riprova tra poco.") from e
+            raise
+
+    def _enter(self):
         global _pool
         if using_postgres():
             from psycopg.rows import dict_row
             from psycopg_pool import ConnectionPool
             if _pool is None:
-                _pool = ConnectionPool(DATABASE_URL, min_size=0, max_size=int(os.environ.get("ASTRO_PG_POOL", "5")),
+                _pool = ConnectionPool(DATABASE_URL, min_size=0, max_size=int(os.environ.get("ASTRO_PG_POOL", "5")), timeout=float(os.environ.get("ASTRO_PG_TIMEOUT", "10")),
                                        kwargs={"row_factory": dict_row, "prepare_threshold": None}, open=True)
             self._cm = _pool.connection()
             conn = self._cm.__enter__()

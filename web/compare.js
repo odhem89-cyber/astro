@@ -31,6 +31,15 @@ root.innerHTML = `
   <p class="hint">Tutte le configurazioni usano lo stesso zodiaco. Gli aspetti sono sempre calcolati tra configurazioni diverse (A–B, A–C…), mai dentro la stessa.</p>
 </div>
 <div id="cmpOut" hidden>
+  <div class="panel timebar" id="cmpTime" hidden><h3>Sposta nel tempo <small>(ricalcola il confronto a ogni passo)</small></h3>
+    <div class="tb">
+      <label>Configurazione <select id="tbCfg"></select></label>
+      <label>Data e ora <input type="datetime-local" step="1" id="tbDt"></label>
+      <label>Passo <input type="number" id="tbN" min="1" step="1" value="1" inputmode="numeric"></label>
+      <label>Unità <select id="tbUnit"><option value="s">secondi</option><option value="min">minuti</option><option value="h">ore</option><option value="d" selected>giorni</option><option value="w">settimane</option><option value="mo">mesi</option><option value="y">anni</option></select></label>
+      <div class="tbbtn"><button type="button" id="tbBack" title="Indietro di un passo" aria-label="Indietro">◀</button><button type="button" id="tbFwd" title="Avanti di un passo" aria-label="Avanti">▶</button></div>
+    </div>
+    <p class="hint" id="tbNote"></p></div>
   <div id="cmpView"></div>
   <div class="panel evo" id="cmpEvo" hidden><h3>Evoluzione nel tempo: transiti sul tema natale</h3>
     <div class="form inline">
@@ -124,15 +133,63 @@ function slotRequest(sl) {
 }
 
 /* ---------------- richiesta ---------------- */
-$("#cmpGo").onclick = () => U.run($("#tab-compare"), async () => {
+async function compute(keep) {
   const configs = $$("#cmpSlots .slot").map(slotRequest), allNatal = configs.every(c => c.kind === "natal");
   const sel = $("#cmpOrb").value, profile = sel === "auto" ? (allNatal ? "natal" : "transit") : sel;
   const body = { configs, zodiac: { sidereal: $("#cmpZod").value === "sid", ayanamsa: $("#ayaDefault").value }, orb_profile: profile,
     orbs: { ...U.ORBS[profile], enabled_aspects: U.META.aspects.map(a => a.key) } };
-  const r = await api("/api/compare", body);
-  $("#cmpOut").hidden = false; ST.data = r; ST.req = configs; ST.evo = null; view.show(r, configs); setupEvo();
-  toast(`${r.aspects.length} aspetti tra ${r.configs.length} configurazioni`);
-});
+  const r = await api("/api/compare", body), first = $("#cmpOut").hidden;
+  $("#cmpOut").hidden = false; ST.data = r; ST.req = configs; view.show(r, configs, keep);
+  if (!keep || first || $("#cmpEvo").hidden) { ST.evo = null; setupEvo(); }
+  setupTime(keep);
+  if (!keep) toast(`${r.aspects.length} aspetti tra ${r.configs.length} configurazioni`);
+}
+$("#cmpGo").onclick = () => U.run($("#tab-compare"), () => compute(false));
+
+/* ---------------- sposta nel tempo (data e ora di una configurazione) ---------------- */
+const UNITS = { s: 1e3, min: 6e4, h: 36e5, d: 864e5, w: 6048e5 };
+const parseDt = t => { const m = /^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)(?::(\d\d))?/.exec(t || ""); return m ? { y: +m[1], mo: +m[2], d: +m[3], h: +m[4], mi: +m[5], s: +(m[6] || 0) } : null; };
+const fmtDt = o => `${String(o.y).padStart(4, "0")}-${pad(o.mo)}-${pad(o.d)}T${pad(o.h)}:${pad(o.mi)}:${pad(o.s)}`;
+function shiftDt(t, n, unit) {            // aritmetica sull'orario locale (come lo scrivi): mesi e anni «a calendario», giorno limitato a fine mese
+  const o = parseDt(t); if (!o) return null;
+  if (unit === "mo" || unit === "y") {
+    const tot = o.y * 12 + (o.mo - 1) + n * (unit === "y" ? 12 : 1), y = Math.floor(tot / 12), mo = tot - y * 12 + 1;
+    const last = new Date(Date.UTC(y, mo, 0)).getUTCDate(); return fmtDt({ ...o, y, mo, d: Math.min(o.d, last) });
+  }
+  const d = new Date(Date.UTC(o.y, o.mo - 1, o.d, o.h, o.mi, o.s) + n * UNITS[unit]);
+  return fmtDt({ y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes(), s: d.getUTCSeconds() });
+}
+const slotsEls = () => $$("#cmpSlots .slot");
+function slotDt(sl) { const k = q(sl, "kind").value; return k === "moment" ? q(sl, "dt").value : k === "natal" && q(sl, "date").value ? q(sl, "date").value + "T" + (q(sl, "time").value || "00:00") : ""; }
+function setSlotDt(sl, t) { const k = q(sl, "kind").value; if (k === "moment") q(sl, "dt").value = t; else { q(sl, "date").value = t.slice(0, 10); q(sl, "time").value = t.slice(11, 19); } }
+const tbIdx = () => +$("#tbCfg").value;
+function setupTime(keep) {
+  const sl = slotsEls(), ok = sl.map((e, i) => ["moment", "natal"].includes(q(e, "kind").value) && parseDt(slotDt(e)) ? i : -1).filter(i => i >= 0);
+  $("#cmpTime").hidden = !ok.length; if (!ok.length) return;
+  const cur = $("#tbCfg").value, defIdx = ok.find(i => q(sl[i], "kind").value === "moment") ?? ok[ok.length - 1];
+  $("#tbCfg").innerHTML = ok.map(i => `<option value="${i}">${LET[i]} — ${esc(ST.data.configs[i] ? ST.data.configs[i].label : "")}</option>`).join("");
+  $("#tbCfg").value = keep && ok.includes(+cur) ? cur : String(defIdx); showTbDt();
+  $("#tbNote").textContent = ok.length < sl.length ? "Si possono spostare solo le configurazioni con data scritta a mano (momento o nuovo tema natale); il tema della scheda «Tema natale» e quelli salvati restano fissi." : "";
+}
+function showTbDt() { const e = slotsEls()[tbIdx()]; if (e) { const t = slotDt(e); $("#tbDt").value = t.length === 16 ? t + ":00" : t; } }
+let tbBusy = false, tbAgain = false;
+async function tbRun() {
+  if (tbBusy) { tbAgain = true; return; }
+  tbBusy = true;
+  try { do { tbAgain = false; await U.run($("#tab-compare"), () => compute(true)); } while (tbAgain); } finally { tbBusy = false; }
+}
+function tbStep(dir) {
+  const e = slotsEls()[tbIdx()]; if (!e) return;
+  const n = Math.max(1, Math.round(+$("#tbN").value || 1)); $("#tbN").value = n;
+  const t = shiftDt(slotDt(e), dir * n, $("#tbUnit").value);
+  if (!t) return toast("Data non valida");
+  const y = +t.slice(0, 4); if (y < 1000 || y > 3000) return toast("Data fuori dall'intervallo calcolabile (anni 1000–3000)");
+  setSlotDt(e, t); showTbDt(); tbRun();
+}
+$("#tbBack").onclick = () => tbStep(-1); $("#tbFwd").onclick = () => tbStep(1);
+$("#tbCfg").onchange = showTbDt;
+$("#tbDt").onchange = () => { const e = slotsEls()[tbIdx()], t = $("#tbDt").value; if (!e || !parseDt(t)) return; setSlotDt(e, t.length === 16 ? t + ":00" : t); tbRun(); };
+$("#tbN").addEventListener("keydown", ev => { if (ev.key === "Enter") ev.preventDefault(); });
 
 /* ---------------- evoluzione nel tempo (tema natale + momento) ---------------- */
 function setupEvo() {

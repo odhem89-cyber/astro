@@ -62,3 +62,15 @@ def test_postgres_backend(pgurl, monkeypatch):
     db.delete_user_data()
     assert db.export_user_data()["charts"] == [] and db.get_preferences() == {}
     userctx.reset_user(t)
+
+
+def test_database_irraggiungibile_da_503(monkeypatch):
+    """Host sbagliato → risposta 503 chiara (con CORS), non un 500 muto/timeout lungo."""
+    import importlib, sys
+    from astrocore import db
+    monkeypatch.setattr(db, "DATABASE_URL", "postgresql://u:p@host-inesistente.invalid:6543/postgres")
+    monkeypatch.setattr(db, "_pool", None)
+    monkeypatch.setenv("ASTRO_PG_TIMEOUT", "2")
+    import pytest
+    with pytest.raises(db.DatabaseUnavailable):
+        db.list_charts()
