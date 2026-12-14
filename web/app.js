@@ -120,7 +120,7 @@ function renderNatal({ chart: c, interpretation: it }) {
   $("#natalMeta").textContent = `UTC ${t.utc.replace("T", " ").replace("Z", "")} · JD(UT) ${t.jd_ut.toFixed(5)} · offset ${t.utc_offset_hours >= 0 ? "+" : ""}${t.utc_offset_hours} h · ${c.houses?.system_name || "eliocentrico"}` + (c.zodiac.sidereal ? ` · siderale ${c.zodiac.ayanamsa} (${fmtDeg(c.zodiac.ayanamsa_value)})` : " · tropicale");
   const rows = c.points.concat(c.angles);
   $("#planetTable").innerHTML = "<tr><th></th><th>Corpo</th><th>Posizione</th><th class=n>Vel. °/g</th><th>Casa</th></tr>" + rows.map(p =>
-    `<tr><td class=g>${esc(p.glyph)}</td><td>${esc(p.name)}</td><td>${fmtDeg(p.deg_in_sign)} <span class=g>${SIGNG[p.sign]}</span>${p.retrograde ? ' <span class=R title="retrogrado">℞</span>' : ""}</td><td class=n>${p.speed == null ? "" : p.speed.toFixed(4)}</td><td class=n>${p.house ?? ""}</td></tr>`).join("");
+    `<tr class=cl data-bid="${esc(p.key)}" title="Clicca per l'interpretazione"><td class=g>${esc(p.glyph)}</td><td>${esc(p.name)}</td><td>${fmtDeg(p.deg_in_sign)} <span class=g>${SIGNG[p.sign]}</span>${p.retrograde ? ' <span class=R title="retrogrado">℞</span>' : ""}</td><td class=n>${p.speed == null ? "" : p.speed.toFixed(4)}</td><td class=n>${p.house ?? ""}</td></tr>`).join("");
   $("#houseTable").innerHTML = c.houses ? "<tr><th>Casa</th><th>Cuspide</th></tr>" + c.houses.cusps.map((x, i) => { const s = Math.floor(x / 30); return `<tr><td>${i + 1}</td><td>${fmtDeg(x - s * 30)} <span class=g>${SIGNG[s]}</span> ${esc(META.signs[s])}</td></tr>`; }).join("") : "<tr><td>Non disponibili (modo eliocentrico)</td></tr>";
   const d = c.distribution, bar = (lab, n, col, max) => `<div class=bar><span>${esc(lab)}</span><i style="width:${Math.max(2, 140 * n / max)}px;background:${col}"></i><b>${n}</b></div>`;
   const em = Math.max(...Object.values(d.elements_weighted), 1), mm = Math.max(...Object.values(d.modalities_weighted), 1);
@@ -135,11 +135,33 @@ function renderNatal({ chart: c, interpretation: it }) {
   $("#aspectGrid").innerHTML = g;
   $("#aspectTable").innerHTML = "<tr><th>Aspetto</th><th class=n>Orbo</th><th></th></tr>" + c.aspects.map(a =>
     `<tr class="cl" data-aid="${esc(aid(a))}"><td class=${a.nature}>${esc(bodyGlyph(a.a))} ${esc(a.glyph)} ${esc(bodyGlyph(a.b))} <small>${esc(bodyName(a.a))} – ${esc(a.aspect_name)} – ${esc(bodyName(a.b))}</small></td><td class=n>${fmtDeg(a.orb, false)}</td><td>${a.applying === true ? "applicante" : a.applying === false ? "separante" : ""}</td></tr>`).join("");
-  $("#natalInterp").innerHTML = it ? `<h4>Il nucleo</h4>${it.core.map(x => `<p>${esc(x)}</p>`).join("")}<p><em>${esc(it.balance)}</em></p><h4>Pianeti</h4>${it.planets.map(x => `<p>${esc(x)}</p>`).join("")}<h4>Aspetti principali</h4>${it.aspects.map(x => `<p>${esc(x)}</p>`).join("")}` : "<p>Interpretazione non disponibile senza case (modo eliocentrico).</p>";
+  $("#natalInterp").innerHTML = it ? `<h4>Il nucleo</h4>${it.core.map(x => `<p>${esc(x)}</p>`).join("")}<p><em>${esc(it.balance)}</em></p>${placementsHtml(it)}<h4>Aspetti principali</h4>${it.aspects.map(x => `<p>${esc(x)}</p>`).join("")}` : "<p>Interpretazione non disponibile senza case (modo eliocentrico).</p>";
   fillNatalSelectors();
 }
 
 /* ---------------- ruota ---------------- */
+
+
+/* ---------------- lettura di ogni singolo corpo (segno, casa, dignità…) ---------------- */
+const placementBody = P => `<p class=hint>${esc(P.position)}${P.essence ? " · " + esc(P.essence) : ""}</p>`
+  + (P.sign ? `<div class=sub>Nel segno: ${esc(P.sign_title.replace(/^.* in /, ""))}</div><div class=tx><p>${esc(P.sign)}</p></div>` : "")
+  + (P.house && P.house.length ? `<div class=sub>${esc(P.house_title)}</div><div class=tx>${P.house.map(t => `<p>${esc(t)}</p>`).join("")}</div>` : "")
+  + (P.extra && P.extra.length ? `<div class=sub>${P.key === "asc" || P.key === "mc" ? "Il reggente" : "Condizioni del corpo"}</div><div class=tx>${P.extra.map(t => `<p>${esc(t)}</p>`).join("")}</div>` : "")
+  + (P.tip ? `<div class=sub>Come lavorarci</div><div class=tx><p>${esc(P.tip)}</p></div>` : "");
+function placementsHtml(it) {
+  const L = it && it.placements; if (!L || !L.length) return "";
+  return `<h4>Ogni corpo, uno per uno <small class=hint>(segno, casa, dignità, grado, reggente)</small></h4>
+    <p class=hint><a href="#" id="plOpen">apri tutti</a> · <a href="#" id="plClose">chiudi tutti</a> · puoi anche cliccare un corpo nella tabella o sulla ruota.</p>
+    ${L.map(P => `<details class=pl data-bid="${esc(P.key)}"><summary><span class=g>${esc(P.glyph)}</span> <b>${esc(P.title)}</b></summary>${placementBody(P)}</details>`).join("")}`;
+}
+function bodyDialog(key) {
+  const it = LAST && LAST.interp, P = it && it.placements && it.placements.find(x => x.key === key); if (!P) return;
+  const c = LAST.chart, asp = c.aspects.filter(a => a.a === key || a.b === key).sort((x, y) => x.orb - y.orb).slice(0, 10);
+  $("#dlgBody").innerHTML = `<div class=dlg><h3><span class=g>${esc(P.glyph)}</span> ${esc(P.title)}</h3>${placementBody(P)}
+    ${asp.length ? `<div class=sub>Aspetti principali (clicca per la spiegazione)</div><div class=achips>${asp.map(a => { const o = a.a === key ? a.b : a.a;
+      return `<button type=button class="${esc(a.nature)}" data-aid="${esc(aid(a))}" title="${esc(a.aspect_name)}, orbo ${a.orb.toFixed(2)}°"><span class=g>${esc(a.glyph)}</span> ${esc(bodyGlyph(o))} ${esc(bodyName(o))}</button>`; }).join("")}</div>` : ""}</div>`;
+  const dlg = $("#dlg"); if (!dlg.open) dlg.showModal();
+}
 
 /* ---------------- spiegazione di un aspetto (finestra al clic) ---------------- */
 const aid = a => `${a.a}|${a.b}|${a.aspect}`;
@@ -191,12 +213,15 @@ function drawWheel(c, svgEl) {
   // seconda passata per il giro
   const first = pl[0], last = pl[pl.length - 1]; if (first && disp[first.key] + 360 - disp[last.key] < 7) { /* accettato: piccolo accavallamento */ }
   pl.forEach(p => { const dl = disp[p.key], [x, y] = pt(dl, (R2 + R1) / 2 - 4), [tx, ty] = pt(p.lon, R1), [ix, iy] = pt(p.lon, R1 - 12);
-    s += `<line x1=${tx} y1=${ty} x2=${ix} y2=${iy} stroke="var(--ink)" /><text x=${x} y=${y} text-anchor=middle dominant-baseline=central font-size=19 fill="var(--ink)"><title>${esc(p.name)} ${esc(p.formatted)}</title>${esc(p.glyph)}</text>`;
+    s += `<line x1=${tx} y1=${ty} x2=${ix} y2=${iy} stroke="var(--ink)" /><text class=bl data-bid="${esc(p.key)}" x=${x} y=${y} text-anchor=middle dominant-baseline=central font-size=19 fill="var(--ink)"><title>${esc(p.name)} ${esc(p.formatted)}</title>${esc(p.glyph)}</text>`;
     const [dx, dy] = pt(dl, R2 - 12); s += `<text x=${dx} y=${dy} text-anchor=middle dominant-baseline=central font-size=9 fill="var(--mute)">${Math.floor(p.deg_in_sign)}°${p.retrograde ? "℞" : ""}</text>`; });
   svg.innerHTML = s;
 }
 
 ["#wheel", "#aspectGrid", "#aspectTable"].forEach(sel => bindAspects(sel, () => LAST));
+["#planetTable", "#wheel"].forEach(sel => $(sel).addEventListener("click", e => { const t = e.target.closest("[data-bid]"); if (t && LAST) bodyDialog(t.dataset.bid); }));
+$("#dlgBody").addEventListener("click", e => { const t = e.target.closest("[data-aid]"); if (t && LAST) aspectDialog(LAST.chart, LAST.interp, t.dataset.aid); });
+$("#natalInterp").addEventListener("click", e => { const a = e.target.closest("#plOpen,#plClose"); if (!a) return; e.preventDefault(); $$("#natalInterp details.pl").forEach(d => d.open = a.id === "plOpen"); });
 $("#dlgClose").onclick = () => $("#dlg").close();
 $("#wheelMode").onchange = () => { if (LAST) drawWheel(LAST.chart); try { localStorage.setItem("wheelMode", $("#wheelMode").value); } catch {} };
 try { const m = localStorage.getItem("wheelMode"); if (m) $("#wheelMode").value = m; } catch {}

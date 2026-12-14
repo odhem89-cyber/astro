@@ -168,3 +168,11 @@ body.locked>header,body.locked>main,body.locked>footer{visibility:hidden}
 .timebar .tbbtn{display:flex;gap:6px}.timebar .tbbtn button{font-size:20px;line-height:1;min-width:48px;min-height:46px;padding:6px 12px}
 @media(max-width:800px){.timebar .tb{grid-template-columns:1fr 1fr}.timebar .tbbtn{grid-column:1/-1}.timebar .tbbtn button{flex:1}}
 .g,.hcell span{-webkit-text-stroke:.6px currentColor}
+
+/* lettura dei singoli corpi */
+details.pl{border:1px solid var(--line);border-radius:8px;padding:6px 10px;margin:6px 0;background:var(--paper)}
+details.pl>summary{cursor:pointer;font-size:15px;list-style:revert}details.pl>summary .g{font-size:20px;margin-right:4px}
+details.pl[open]{box-shadow:0 1px 6px rgba(0,0,0,.08)}
+#wheel text.bl{cursor:pointer}#wheel text.bl:hover{fill:var(--red)}
+tr.cl[data-bid]{cursor:pointer}
+.achips{display:flex;flex-wrap:wrap;gap:6px}.achips button{font-size:14px;padding:6px 10px;border-radius:999px}

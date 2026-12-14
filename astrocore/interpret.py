@@ -7,6 +7,7 @@ e sono raccolte qui per poter essere sostituite o tradotte senza toccare i calco
 from __future__ import annotations
 
 from .constants import SIGNS, ASPECTS
+from .placements import placements as _placements
 
 PLANET = {
     "sun": ("identità, vitalità e volontà", "affermarti"),
@@ -105,6 +106,7 @@ def natal_summary(chart: dict) -> dict:
             lab = {"sun": "Sole", "moon": "Luna", "asc": "Ascendente"}[k]
             out["core"].append(f"{lab} in {p['sign_name']}: {SIGN_STYLE[p['sign']]}.")
     out["planets"] = [planet_in_sign(p) for p in chart["points"]]
+    out["placements"] = _placements(chart)          # lettura individuale di ogni corpo (segno, casa, dignità, reggente…)
     out["aspects"] = [natal_aspect(a, names) for a in chart["aspects"][:15]]
     ew = chart["distribution"]["elements_weighted"]; mw = chart["distribution"]["modalities_weighted"]
     de = max(ew, key=ew.get); le = min(ew, key=ew.get); dm = max(mw, key=mw.get)
