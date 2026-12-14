@@ -368,7 +368,7 @@ $("#ayaDefault").onchange = e => { $("#ayaSel").value = e.target.value; };
 
 srToggle();
 /* API interna per i moduli aggiuntivi (compare.js): stesse funzioni, nessuna duplicazione */
-window.AstroUI = { $, $$, esc, api, run, toast, fmtDeg, fmtIso, fmtLocal, dur, bodyName, bodyGlyph, SIGNG, ELCOL, setTz,
+window.AstroUI = { placementBody, $, $$, esc, api, run, toast, fmtDeg, fmtIso, fmtLocal, dur, bodyName, bodyGlyph, SIGNG, ELCOL, setTz,
   readingHtml, chartInput, tzNow, localNow, zodiacOf, timelineSvg, calendarView, trTableHtml, drawWheel, aspectDialog,
   get META() { return META; }, get SAVED() { return SAVED; }, get ORBS() { return ORBS; }, get TZLIST() { return TZLIST; },
   ready: (window.AstroAuth ? AstroAuth.ready : Promise.resolve()).then(init).catch(e => toast("Impossibile avviare: " + e.message)),

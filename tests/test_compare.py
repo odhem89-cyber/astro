@@ -208,3 +208,20 @@ def test_transit_search_with_quintile():
     r = cl.post("/api/transits", json={"chart": cfg(A)["chart"], "range": {"start": "2026-01-01", "end": "2026-12-31", "tz": "Europe/Rome"},
         "transit_bodies": ["jupiter", "saturn", "mars"], "orbs": o})
     assert r.status_code == 200 and all(t["aspect"] == "quintile" for t in r.json())
+
+
+def test_interpretazione_confronto_include_lettura_di_ogni_corpo():
+    r = cl.post("/api/compare", json={"configs": [cfg(A), cfg(B)]}).json()
+    pl = r["interpretation"]["placements"]
+    for c in r["configs"]:
+        keys = {x["key"] for x in pl[c["id"]]}
+        assert {p["key"] for p in c["points"]} <= keys and {"asc", "mc"} <= keys
+        assert all(x["sign"] and x["tip"] for x in pl[c["id"]])
+
+
+def test_case_incrociate_hanno_interpretazione():
+    r = cl.post("/api/compare", json={"configs": [cfg(A), cfg(B)]}).json()
+    ch = r["interpretation"]["cross_houses"]
+    pt = r["configs"][0]["points"][0]
+    assert ch[pt["ref"]] and all(x["text"] and f"casa {x['house']}" in x["text"][0] for x in ch[pt["ref"]])
+    assert all(any(x["key"] == "asc" for x in r["configs"][i]["angles"]) and f"{r['configs'][i]['id']}:asc" in ch for i in (0, 1))

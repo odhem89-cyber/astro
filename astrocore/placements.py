@@ -451,3 +451,22 @@ def placements(chart: dict) -> list[dict]:
     order = ["asc", "mc"]
     seq = [p for p in chart["angles"] if p["key"] in order] + chart["points"]
     return [body_reading(p, by) for p in seq]
+
+
+ANGLE_FRAME = {"asc": "il tuo modo di presentarti entra in contatto con questo settore",
+               "mc": "la tua direzione pubblica incrocia questo settore",
+               "dc": "ciò che cerchi negli altri passa da questo settore", "ic": "le tue radici profonde toccano questo settore"}
+
+
+def cross_house_text(key: str, name: str, house: int, owner: str, into: str, owner_kind: str, mode: str) -> list[str]:
+    """Interpretazione di un corpo di una configurazione che cade in una casa di un'altra (case incrociate)."""
+    frame = HOUSE_FRAME.get(key) or ANGLE_FRAME.get(key, "questa energia si manifesta in questo settore")
+    if owner_kind == "moment":
+        note = "Poiché si tratta di un momento nel tempo, indica il settore del tema in cui questa energia è attiva ora."
+    elif mode == "synastry":
+        note = ("In una relazione indica il terreno in cui questa energia viene sentita, stimolata o messa alla prova dall'altra persona: "
+                "è un tema di scambio, non un destino.")
+    else:
+        note = "Indica il settore dell'altro tema in cui questa energia entra in gioco."
+    return [f"{name} ({owner}) cade nella casa {house} di {into} ({HOUSE_AREA[house - 1]}): {frame}.",
+            HOUSE_EXP[house - 1], note]

@@ -155,7 +155,10 @@ function aspectDialog(id) {
 function planetDialog(ref) {
   const p = ptOf(ref), c = cfgOf(ref.split(":")[0]), asp = ST.data.aspects.filter(a => a.a_ref === ref || a.b_ref === ref).sort((x, y) => x.orb - y.orb), inH = [];
   ST.data.pairs.forEach(pr => [pr.overlay_a_in_b, pr.overlay_b_in_a].forEach(o => { if (o && o.from === c.id) { const r = o.planets.concat(o.angles).find(x => x.ref === ref); if (r) inH.push(`casa ${r.house} di ${cfgOf(o.into).label} (${o.into}, ${esc(o.system_name)})`); } }));
+  const PL = ST.data.interpretation && (ST.data.interpretation.placements || {})[c.id], P = PL && PL.find(x => x.key === p.key), CH = (ST.data.interpretation && (ST.data.interpretation.cross_houses || {})[ref]) || [];
   open(`<h3>${chip(c.id)} ${esc(p.glyph)} ${esc(p.name)}</h3>${ptDl(p, c)}${inH.length ? `<p>Nelle altre configurazioni cade in: ${inH.join("; ")}.</p>` : ""}
+   ${CH.length ? `<div class=sub>Nelle case degli altri temi: che cosa significa</div>${CH.map(x => `<div class=tx><p><b>${chip(x.into)} ${esc(x.into_label)} — casa ${x.house}</b></p>${x.text.map(t => `<p>${esc(t)}</p>`).join("")}</div>`).join("")}` : ""}
+   ${P ? `<h4 class=plh>Interpretazione: ${esc(P.title)}</h4>${AstroUI.placementBody(P)}` : ""}
    <div class=sub>Aspetti con questo corpo (${asp.length})</div><table class="tbl small">${asp.map(a => { const o = a.a_ref === ref ? "b" : "a"; return `<tr class="cl" data-aid="${esc(a.id)}"><td><span class=dot style="background:${ASPCOL[a.aspect]}"></span> ${esc(a.glyph)} ${esc(a.aspect_name)}</td><td>${chip(a[o + "_set"])} ${esc(a[o + "_glyph"])} ${esc(a[o + "_name"])}</td><td class=n>${fmtDeg(a.orb, false)}</td></tr>`; }).join("") || "<tr><td>Nessun aspetto entro gli orbi.</td></tr>"}</table>`);
 }
 

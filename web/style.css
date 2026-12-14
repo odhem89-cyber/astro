@@ -176,3 +176,4 @@ details.pl[open]{box-shadow:0 1px 6px rgba(0,0,0,.08)}
 #wheel text.bl{cursor:pointer}#wheel text.bl:hover{fill:var(--red)}
 tr.cl[data-bid]{cursor:pointer}
 .achips{display:flex;flex-wrap:wrap;gap:6px}.achips button{font-size:14px;padding:6px 10px;border-radius:999px}
+.plh{margin:14px 0 2px;font:600 15px Georgia,serif;border-top:1px solid var(--line);padding-top:10px}

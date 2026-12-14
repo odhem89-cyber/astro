@@ -10,6 +10,7 @@ from __future__ import annotations
 from .constants import SIGNS
 from .interpret import PLANET, HOUSE, SIGN_STYLE, ASPECT_TONE
 from .aspect_texts import aspect_reading
+from .placements import placements as _placements, cross_house_text
 
 DISCLAIMER = ("Interpretazioni basate su regole tradizionali: descrivono tendenze e temi, non giudizi assoluti "
               "sulla relazione né previsioni. I numeri (posizioni, orbi, case) sono calcolati separatamente "
@@ -156,7 +157,19 @@ def build(result: dict) -> dict:
         for a in [x for x in allasp if x["major"]][:5]:
             summary.append(f"Tra i più precisi: {a['a_name']} ({a['a_set']}) {a['glyph']} {a['b_name']} ({a['b_set']}), "
                            f"orbo {a['orb']:.2f}°.")
-    return {"aspects": aspects, "overlays": overlays, "summary": summary, "disclaimer": DISCLAIMER}
+    # lettura individuale di ogni corpo di ogni configurazione (segno, casa, dignità, reggente…)
+    plac = {cid: _placements(c) for cid, c in cfgs.items()}
+    cross: dict[str, list] = {}                      # corpo → in quali case degli altri temi cade, con il testo
+    for pr in result["pairs"]:
+        for o in (pr["overlay_a_in_b"], pr["overlay_b_in_a"]):
+            if not o:
+                continue
+            owner, into = cfgs[o["from"]], cfgs[o["into"]]
+            for r in o["planets"] + o["angles"]:
+                cross.setdefault(r["ref"], []).append({
+                    "into": into["id"], "into_label": into["label"], "house": r["house"], "system": o["system_name"],
+                    "text": cross_house_text(r["key"], r["name"], r["house"], owner["label"], into["label"], owner["kind"], mode)})
+    return {"aspects": aspects, "overlays": overlays, "placements": plac, "cross_houses": cross, "summary": summary, "disclaimer": DISCLAIMER}
 
 
 NATURE_NATAL = {
